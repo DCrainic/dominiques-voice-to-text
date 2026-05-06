@@ -1,8 +1,8 @@
-# Typr Dictation App Implementation Plan
+# WhisprFree Dictation App Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a minimal cross-platform dictation app that captures audio via global hotkey, transcribes via local whisper.cpp or Groq cloud API, and auto-pastes the result.
+**Goal:** Build a minimal cross-platform dictation app that captures audio via global hotkey, transcribes via local whisper.cpp or Groq cloud API, and auto-pastes the result. The UI should be localized in German and feature a modern, dark-themed design.
 
 **Architecture:** Tauri v2 app with Rust backend handling audio capture, transcription routing, text cleanup, and auto-paste. Frontend is Vite + vanilla TypeScript showing a single settings page with recording status. whisper.cpp runs as a bundled sidecar binary.
 
@@ -13,7 +13,7 @@
 ## File Structure
 
 ```
-typr/
+whisprfree/
 ├── src-tauri/
 │   ├── src/
 │   │   ├── main.rs                  # Tauri app entry, plugin registration, command handlers
@@ -35,14 +35,14 @@ typr/
 ├── src/
 │   ├── index.html                   # Single page
 │   ├── main.ts                      # Frontend entry: IPC calls, UI event wiring
-│   └── style.css                    # Minimal styling
+│   └── style.css                    # Modern German UI styling
 ├── package.json
 ├── tsconfig.json
 ├── vite.config.ts
 └── docs/
     └── superpowers/
         └── specs/
-            └── 2026-04-08-typr-dictation-app-design.md
+            └── 2026-04-08-whisprfree-dictation-app-design.md
 ```
 
 ---
@@ -58,9 +58,7 @@ typr/
 - [ ] **Step 1: Scaffold the Tauri v2 project**
 
 ```bash
-cd /Users/albertbakhoj/Desktop
-rm -rf typr/implementationplan.md
-cd typr
+# In your project root
 npm create tauri-app@latest . -- --template vanilla-ts --manager npm
 ```
 
@@ -88,16 +86,15 @@ dirs = "6"
 - [ ] **Step 3: Add frontend dependencies**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 npm install @tauri-apps/api @tauri-apps/plugin-global-shortcut @tauri-apps/plugin-shell
 ```
 
 - [ ] **Step 4: Configure tauri.conf.json**
 
 Edit `src-tauri/tauri.conf.json`:
-- Set `productName` to `"Typr"`
-- Set `identifier` to `"com.typr.app"`
-- Set `windows[0].title` to `"Typr"`
+- Set `productName` to `"WhisprFree"`
+- Set `identifier` to `"com.whisprfree.app"`
+- Set `windows[0].title` to `"WhisprFree"`
 - Set `windows[0].width` to `400`
 - Set `windows[0].height` to `600`
 - Set `windows[0].resizable` to `false`
@@ -167,7 +164,6 @@ pub mod downloader;
 - [ ] **Step 7: Verify it builds**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 npm run tauri dev
 ```
 
@@ -182,7 +178,6 @@ Verify no errors.
 - [ ] **Step 8: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git init
 echo "node_modules/\ntarget/\ndist/\nsrc-tauri/binaries/" > .gitignore
 git add .
@@ -270,7 +265,7 @@ mod tests {
 
     #[test]
     fn test_save_and_load() {
-        let dir = temp_dir().join("typr_test_settings");
+        let dir = temp_dir().join("whisprfree_test_settings");
         let _ = fs::remove_dir_all(&dir);
 
         let mut settings = Settings::default();
@@ -288,7 +283,7 @@ mod tests {
 
     #[test]
     fn test_load_missing_file_returns_default() {
-        let dir = temp_dir().join("typr_test_missing");
+        let dir = temp_dir().join("whisprfree_test_missing");
         let _ = fs::remove_dir_all(&dir);
         let settings = Settings::load(&dir);
         assert_eq!(settings, Settings::default());
@@ -296,7 +291,7 @@ mod tests {
 
     #[test]
     fn test_load_corrupt_json_returns_default() {
-        let dir = temp_dir().join("typr_test_corrupt");
+        let dir = temp_dir().join("whisprfree_test_corrupt");
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("config.json"), "not json").unwrap();
@@ -312,7 +307,7 @@ mod tests {
 - [ ] **Step 2: Run tests to verify they pass**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo test settings
+cd src-tauri && cargo test settings
 ```
 
 Expected: 4 tests pass.
@@ -320,7 +315,6 @@ Expected: 4 tests pass.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/src/settings.rs
 git commit -m "feat: add settings module with load/save and tests"
 ```
@@ -437,7 +431,7 @@ mod tests {
 - [ ] **Step 2: Run tests to verify they pass**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo test cleanup
+cd src-tauri && cargo test cleanup
 ```
 
 Expected: all 10 tests pass.
@@ -445,7 +439,6 @@ Expected: all 10 tests pass.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/src/cleanup.rs
 git commit -m "feat: add text cleanup module with tests"
 ```
@@ -579,7 +572,7 @@ impl AudioRecorder {
 - [ ] **Step 2: Verify it compiles**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo check
+cd src-tauri && cargo check
 ```
 
 Expected: compiles without errors. (Audio capture requires hardware so we skip unit tests -- tested via integration in Task 9.)
@@ -587,7 +580,6 @@ Expected: compiles without errors. (Audio capture requires hardware so we skip u
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/src/audio.rs
 git commit -m "feat: add audio capture module with mic enumeration"
 ```
@@ -739,7 +731,7 @@ mod tests {
     fn test_model_download_url() {
         assert_eq!(
             model_download_url("small"),
-            "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
+            "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-{}.bin"
         );
     }
 
@@ -758,7 +750,7 @@ mod tests {
 - [ ] **Step 3: Run tests**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo test transcribe_local
+cd src-tauri && cargo test transcribe_local
 ```
 
 Expected: 3 tests pass.
@@ -766,7 +758,6 @@ Expected: 3 tests pass.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/build.rs src-tauri/src/transcribe_local.rs
 git commit -m "feat: add whisper.cpp sidecar build script and local transcription"
 ```
@@ -848,7 +839,7 @@ mod tests {
 - [ ] **Step 2: Run tests**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo test transcribe_groq
+cd src-tauri && cargo test transcribe_groq
 ```
 
 Expected: 1 test passes.
@@ -856,7 +847,6 @@ Expected: 1 test passes.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/src/transcribe_groq.rs
 git commit -m "feat: add Groq cloud transcription module"
 ```
@@ -916,7 +906,7 @@ arboard = "3"
 - [ ] **Step 3: Verify it compiles**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo check
+cd src-tauri && cargo check
 ```
 
 Expected: compiles without errors.
@@ -924,7 +914,6 @@ Expected: compiles without errors.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/src/paste.rs src-tauri/Cargo.toml
 git commit -m "feat: add auto-paste module with clipboard + simulated Cmd/Ctrl+V"
 ```
@@ -1015,7 +1004,7 @@ futures-util = "0.3"
 - [ ] **Step 3: Verify it compiles**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo check
+cd src-tauri && cargo check
 ```
 
 Expected: compiles without errors.
@@ -1023,7 +1012,6 @@ Expected: compiles without errors.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/src/downloader.rs src-tauri/Cargo.toml
 git commit -m "feat: add model downloader with progress events"
 ```
@@ -1163,7 +1151,7 @@ mod tests {
 - [ ] **Step 2: Run tests**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo test recorder
+cd src-tauri && cargo test recorder
 ```
 
 Expected: 1 test passes.
@@ -1171,7 +1159,6 @@ Expected: 1 test passes.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/src/recorder.rs
 git commit -m "feat: add recording state machine orchestrator"
 ```
@@ -1211,11 +1198,11 @@ use std::sync::Mutex;
 use tauri::{Manager, State};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-use typr_lib::audio;
-use typr_lib::downloader;
-use typr_lib::recorder::{Recorder, RecordingState};
-use typr_lib::settings::Settings;
-use typr_lib::transcribe_local;
+use whisprfree_lib::audio;
+use whisprfree_lib::downloader;
+use whisprfree_lib::recorder::{Recorder, RecordingState};
+use whisprfree_lib::settings::Settings;
+use whisprfree_lib::transcribe_local;
 
 struct AppState {
     recorder: Recorder,
@@ -1226,7 +1213,7 @@ struct AppState {
 fn get_app_dir() -> PathBuf {
     dirs::config_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("com.typr.app")
+        .join("com.whisprfree.app")
 }
 
 #[tauri::command]
@@ -1367,18 +1354,12 @@ fn main() {
 }
 ```
 
-Note: The crate name in `Cargo.toml` should be set. Check if it's `typr` or adjust imports. The default Tauri scaffold may name the lib crate differently. In `Cargo.toml`:
-
-```toml
-[lib]
-name = "typr_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
-```
+Note: The crate name in `Cargo.toml` should be set to `whisprfree_lib`.
 
 - [ ] **Step 3: Verify it compiles**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo check
+cd src-tauri && cargo check
 ```
 
 Expected: compiles without errors. Fix any import issues.
@@ -1386,31 +1367,30 @@ Expected: compiles without errors. Fix any import issues.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src-tauri/src/main.rs src-tauri/src/lib.rs src-tauri/Cargo.toml
 git commit -m "feat: wire up Tauri commands and global hotkey in main.rs"
 ```
 
 ---
 
-### Task 11: Frontend UI
+### Task 11: Frontend UI (German Localization & Modern Design)
 
 **Files:**
 - Modify: `src/index.html`
 - Modify: `src/main.ts`
 - Modify: `src/style.css`
 
-- [ ] **Step 1: Create the HTML layout**
+- [ ] **Step 1: Create the HTML layout (German)**
 
 Replace `src/index.html` with:
 
 ```html
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Typr</title>
+    <title>WhisprFree</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
@@ -1418,32 +1398,32 @@ Replace `src/index.html` with:
       <header>
         <div id="status-indicator">
           <span id="status-dot"></span>
-          <span id="status-text">Ready</span>
+          <span id="status-text">Bereit</span>
         </div>
       </header>
 
       <main>
         <section class="setting-group">
-          <label for="mic-select">Microphone</label>
+          <label for="mic-select">Mikrofon</label>
           <select id="mic-select"></select>
         </section>
 
         <section class="setting-group">
           <label>Engine</label>
           <div class="toggle-group">
-            <button id="engine-local" class="toggle-btn active">Local Whisper</button>
+            <button id="engine-local" class="toggle-btn active">Lokales Whisper</button>
             <button id="engine-cloud" class="toggle-btn">Groq Cloud</button>
           </div>
         </section>
 
         <section class="setting-group" id="local-settings">
-          <label for="model-select">Model Size</label>
+          <label for="model-select">Modellgröße</label>
           <div class="model-row">
             <select id="model-select">
-              <option value="small">Small (~466 MB)</option>
-              <option value="medium">Medium (~1.5 GB)</option>
+              <option value="small">Klein (~466 MB)</option>
+              <option value="medium">Mittel (~1.5 GB)</option>
             </select>
-            <button id="download-btn">Download</button>
+            <button id="download-btn">Herunterladen</button>
           </div>
           <div id="download-progress" class="hidden">
             <div id="progress-bar"><div id="progress-fill"></div></div>
@@ -1452,15 +1432,15 @@ Replace `src/index.html` with:
         </section>
 
         <section class="setting-group hidden" id="cloud-settings">
-          <label for="groq-key">Groq API Key</label>
-          <input type="password" id="groq-key" placeholder="Enter your Groq API key" />
+          <label for="groq-key">Groq API Schlüssel</label>
+          <input type="password" id="groq-key" placeholder="Groq API Schlüssel eingeben" />
         </section>
 
         <section class="setting-group">
-          <label>Recording Mode</label>
+          <label>Aufnahmemodus</label>
           <div class="toggle-group">
-            <button id="mode-toggle" class="toggle-btn active">Toggle</button>
-            <button id="mode-ptt" class="toggle-btn">Push to Talk</button>
+            <button id="mode-toggle" class="toggle-btn active">Umschalten</button>
+            <button id="mode-ptt" class="toggle-btn">Push-to-Talk</button>
           </div>
         </section>
 
@@ -1534,7 +1514,7 @@ async function loadSettings() {
   mics.forEach((mic) => {
     const option = document.createElement("option");
     option.value = mic.name;
-    option.textContent = mic.name + (mic.is_default ? " (default)" : "");
+    option.textContent = mic.name + (mic.is_default ? " (Standard)" : "");
     micSelect.appendChild(option);
   });
   micSelect.value = currentSettings.microphone;
@@ -1574,7 +1554,7 @@ async function checkModelStatus() {
   const downloaded = await invoke<boolean>("check_model_downloaded", {
     modelSize: modelSelect.value,
   });
-  downloadBtn.textContent = downloaded ? "\u2713" : "Download";
+  downloadBtn.textContent = downloaded ? "\u2713" : "Laden";
   downloadBtn.disabled = downloaded;
 }
 
@@ -1613,7 +1593,7 @@ downloadBtn.addEventListener("click", async () => {
     await invoke("download_model", { modelSize: modelSelect.value });
     downloadBtn.textContent = "\u2713";
   } catch (e) {
-    downloadBtn.textContent = "Retry";
+    downloadBtn.textContent = "Neu versuchen";
     downloadBtn.disabled = false;
     console.error("Download failed:", e);
   }
@@ -1638,13 +1618,13 @@ listen<string>("recording-state", (event) => {
   statusDot.className = "";
   if (state === "Recording") {
     statusDot.classList.add("recording");
-    statusText.textContent = "Recording...";
+    statusText.textContent = "Aufnahme...";
   } else if (state === "Transcribing") {
     statusDot.classList.add("transcribing");
-    statusText.textContent = "Transcribing...";
+    statusText.textContent = "Transkription...";
   } else {
     statusDot.classList.add("ready");
-    statusText.textContent = "Ready";
+    statusText.textContent = "Bereit";
   }
 });
 
@@ -1659,32 +1639,22 @@ listen<DownloadProgress>("download-progress", (event) => {
 loadSettings();
 ```
 
-- [ ] **Step 3: Create the CSS**
+- [ ] **Step 3: Create the modern CSS**
 
 Replace `src/style.css` with:
 
 ```css
 :root {
-  --bg: #1a1a1a;
-  --surface: #2a2a2a;
-  --text: #e0e0e0;
-  --text-secondary: #888;
-  --accent: #4a9eff;
-  --green: #4caf50;
-  --red: #f44336;
-  --yellow: #ff9800;
-  --border: #333;
-  --radius: 8px;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f5f5f5;
-    --surface: #ffffff;
-    --text: #1a1a1a;
-    --text-secondary: #666;
-    --border: #ddd;
-  }
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent: #38bdf8;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --border: #334155;
+  --radius: 12px;
 }
 
 * {
@@ -1694,7 +1664,7 @@ Replace `src/style.css` with:
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--text);
   user-select: none;
@@ -1702,87 +1672,98 @@ body {
 }
 
 #app {
-  padding: 20px;
+  padding: 24px;
   max-width: 400px;
   margin: 0 auto;
 }
 
 header {
   text-align: center;
-  margin-bottom: 24px;
-  padding: 16px;
+  margin-bottom: 32px;
+  padding: 20px;
   background: var(--surface);
   border-radius: var(--radius);
   border: 1px solid var(--border);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 }
 
 #status-indicator {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font-size: 18px;
-  font-weight: 500;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 #status-dot {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--green);
+  box-shadow: 0 0 8px var(--green);
 }
 
 #status-dot.ready {
   background: var(--green);
+  box-shadow: 0 0 8px var(--green);
 }
 
 #status-dot.recording {
   background: var(--red);
+  box-shadow: 0 0 12px var(--red);
   animation: pulse 1s infinite;
 }
 
 #status-dot.transcribing {
   background: var(--yellow);
+  box-shadow: 0 0 12px var(--yellow);
   animation: pulse 1.5s infinite;
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
 }
 
 main {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .setting-group {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px;
+  padding: 16px;
+  transition: transform 0.2s;
+}
+
+.setting-group:hover {
+  transform: translateY(-2px);
 }
 
 .setting-group label {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.05em;
   color: var(--text-secondary);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 select, input[type="password"] {
   width: 100%;
-  padding: 8px 12px;
+  padding: 10px 14px;
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 14px;
+  border-radius: 8px;
+  font-size: 15px;
   outline: none;
+  transition: border-color 0.2s;
 }
 
 select:focus, input:focus {
@@ -1791,20 +1772,21 @@ select:focus, input:focus {
 
 .toggle-group {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   background: var(--bg);
-  border-radius: 6px;
-  padding: 3px;
+  border-radius: 10px;
+  padding: 4px;
 }
 
 .toggle-btn {
   flex: 1;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border: none;
-  border-radius: 4px;
+  border-radius: 7px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -1812,11 +1794,12 @@ select:focus, input:focus {
 .toggle-btn.active {
   background: var(--accent);
   color: white;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
 }
 
 .model-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .model-row select {
@@ -1824,48 +1807,51 @@ select:focus, input:focus {
 }
 
 #download-btn {
-  padding: 8px 16px;
+  padding: 10px 20px;
   background: var(--accent);
   color: white;
   border: none;
-  border-radius: 6px;
-  font-size: 13px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition: opacity 0.2s;
 }
 
 #download-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: default;
 }
 
 #download-progress {
-  margin-top: 8px;
+  margin-top: 12px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 #progress-bar {
   flex: 1;
-  height: 6px;
+  height: 8px;
   background: var(--bg);
-  border-radius: 3px;
+  border-radius: 4px;
   overflow: hidden;
 }
 
 #progress-fill {
   height: 100%;
   background: var(--accent);
-  border-radius: 3px;
-  transition: width 0.3s;
+  border-radius: 4px;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 0%;
 }
 
 #progress-text {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-secondary);
-  min-width: 35px;
+  min-width: 40px;
 }
 
 #hotkey-display {
@@ -1874,13 +1860,14 @@ select:focus, input:focus {
 
 kbd {
   display: inline-block;
-  padding: 6px 14px;
+  padding: 8px 18px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   font-family: inherit;
-  font-size: 14px;
-  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .hidden {
@@ -1891,7 +1878,7 @@ kbd {
 - [ ] **Step 4: Verify the frontend builds**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr && npm run build
+npm run build
 ```
 
 Expected: Vite builds without errors.
@@ -1899,88 +1886,45 @@ Expected: Vite builds without errors.
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add src/index.html src/main.ts src/style.css
-git commit -m "feat: implement single-page settings UI with status indicator"
+git commit -m "feat: implement modern German UI with dark theme"
 ```
 
 ---
 
 ### Task 12: Integration and End-to-End Test
 
-**Files:**
-- No new files
-
 - [ ] **Step 1: Run full build**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr && npm run tauri build -- --debug
+npm run tauri build -- --debug
 ```
-
-Expected: builds successfully, creates a debug binary.
 
 - [ ] **Step 2: Run Rust tests**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr/src-tauri && cargo test
+cd src-tauri && cargo test
 ```
-
-Expected: all unit tests pass (settings, cleanup, transcribe_local, recorder).
 
 - [ ] **Step 3: Manual smoke test**
 
-Launch the debug build:
-
 ```bash
-cd /Users/albertbakhoj/Desktop/typr && npm run tauri dev
+npm run tauri dev
 ```
-
-Verify:
-1. Window opens at 400x600 with the settings UI
-2. Microphone dropdown populates with available devices
-3. Engine toggle switches between local/cloud sections
-4. Model download button is clickable
-5. Status shows "Ready" with green dot
-
-- [ ] **Step 4: Commit any fixes**
-
-```bash
-cd /Users/albertbakhoj/Desktop/typr
-git add -A
-git commit -m "fix: integration fixes from smoke test"
-```
-
-(Only if there were fixes needed. Skip if everything worked.)
 
 ---
 
 ### Task 13: Clean Up and Final Polish
 
-**Files:**
-- Modify: `src-tauri/tauri.conf.json` (ensure app icon, metadata)
-- Remove: any scaffold boilerplate files (default Tauri welcome page assets)
-
 - [ ] **Step 1: Remove scaffold boilerplate**
 
-Delete any default Tauri/Vite template files that are no longer needed (e.g., default `assets/`, example code).
-
 ```bash
-cd /Users/albertbakhoj/Desktop/typr
 rm -f src/assets/* public/*
 ```
 
-- [ ] **Step 2: Verify final build**
+- [ ] **Step 2: Final commit**
 
 ```bash
-cd /Users/albertbakhoj/Desktop/typr && npm run tauri dev
-```
-
-Verify everything still works after cleanup.
-
-- [ ] **Step 3: Final commit**
-
-```bash
-cd /Users/albertbakhoj/Desktop/typr
 git add -A
 git commit -m "chore: remove scaffold boilerplate, final cleanup"
 ```

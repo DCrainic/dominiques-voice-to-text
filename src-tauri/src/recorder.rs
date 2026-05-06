@@ -18,13 +18,23 @@ pub enum RecordingState {
 
 fn update_overlay(app: &AppHandle, state: &RecordingState) {
     if let Some(overlay) = app.get_webview_window("overlay") {
-        let class = match state {
-            RecordingState::Ready => "mic",
-            RecordingState::Recording => "mic recording",
-            RecordingState::Transcribing => "mic transcribing",
+        match state {
+            RecordingState::Ready => {
+                let _ = overlay.hide();
+            }
+            RecordingState::Recording => {
+                let _ = overlay.show();
+                let _ = overlay.set_ignore_cursor_events(true);
+                let js = "document.getElementById('mic').className = 'mic recording';";
+                let _ = overlay.eval(js);
+            }
+            RecordingState::Transcribing => {
+                let _ = overlay.show();
+                let _ = overlay.set_ignore_cursor_events(true);
+                let js = "document.getElementById('mic').className = 'mic transcribing';";
+                let _ = overlay.eval(js);
+            }
         };
-        let js = format!("document.getElementById('mic').className = '{}';", class);
-        let _ = overlay.eval(&js);
     }
 }
 

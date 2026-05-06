@@ -79,7 +79,7 @@ async function loadSettings() {
   mics.forEach((mic) => {
     const option = document.createElement("option");
     option.value = mic.name;
-    option.textContent = mic.name + (mic.is_default ? " (default)" : "");
+    option.textContent = mic.name + (mic.is_default ? " (Standard)" : "");
     micSelect.appendChild(option);
   });
   micSelect.value = currentSettings.microphone;
@@ -119,7 +119,7 @@ async function checkModelStatus() {
   const downloaded = await invoke<boolean>("check_model_downloaded", {
     modelSize: modelSelect.value,
   });
-  downloadBtn.textContent = downloaded ? "\u2713" : "Download";
+  downloadBtn.textContent = downloaded ? "\u2713" : "Herunterladen";
   (downloadBtn as HTMLButtonElement).disabled = downloaded;
 }
 
@@ -157,7 +157,7 @@ downloadBtn.addEventListener("click", async () => {
     await invoke("download_model", { modelSize: modelSelect.value });
     downloadBtn.textContent = "\u2713";
   } catch (e) {
-    downloadBtn.textContent = "Retry";
+    downloadBtn.textContent = "Wiederholen";
     (downloadBtn as HTMLButtonElement).disabled = false;
     console.error("Download failed:", e);
   }
@@ -182,13 +182,13 @@ listen<string>("recording-state", (event) => {
   statusDot.className = "";
   if (state === "Recording") {
     statusDot.classList.add("recording");
-    statusText.textContent = "Recording...";
+    statusText.textContent = "Aufnahme...";
   } else if (state === "Transcribing") {
     statusDot.classList.add("transcribing");
-    statusText.textContent = "Transcribing...";
+    statusText.textContent = "Transkription...";
   } else {
     statusDot.classList.add("ready");
-    statusText.textContent = "Ready";
+    statusText.textContent = "Bereit";
   }
 });
 

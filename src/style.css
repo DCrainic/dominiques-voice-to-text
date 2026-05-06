@@ -1,24 +1,24 @@
 :root {
-  --bg:             #09090b;
-  --sidebar-bg:     #0c0c0e;
-  --surface:        #131316;
-  --surface-hover:  #1a1a1f;
-  --surface-active: #1f1f26;
-  --text:           #ececef;
-  --text-secondary: #6e6e76;
-  --text-tertiary:  #3e3e44;
-  --accent:         #5e6ad2;
-  --accent-hover:   #6872db;
-  --accent-subtle:  rgba(94, 106, 210, 0.12);
-  --green:          #3ecf6e;
-  --red:            #e5484d;
-  --yellow:         #f5a623;
-  --border:         rgba(255, 255, 255, 0.06);
-  --border-strong:  rgba(255, 255, 255, 0.1);
-  --radius:         6px;
-  --radius-lg:      8px;
-  --font:           'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --transition:     150ms ease;
+  --bg:             #0d1117;
+  --sidebar-bg:     #161b22;
+  --surface:        #21262d;
+  --surface-hover:  #30363d;
+  --surface-active: #3c444d;
+  --text:           #c9d1d9;
+  --text-secondary: #8b949e;
+  --text-tertiary:  #484f58;
+  --accent:         #10b981;
+  --accent-hover:   #059669;
+  --accent-subtle:  rgba(16, 185, 129, 0.12);
+  --green:          #34d399;
+  --red:            #f87171;
+  --yellow:         #fbbf24;
+  --border:         rgba(240, 246, 252, 0.1);
+  --border-strong:  rgba(240, 246, 252, 0.15);
+  --radius:         10px;
+  --radius-lg:      12px;
+  --font:           'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --transition:     200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
@@ -33,8 +33,8 @@ body {
   color: var(--text);
   user-select: none;
   -webkit-user-select: none;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;

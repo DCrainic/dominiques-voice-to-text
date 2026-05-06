@@ -5,11 +5,11 @@ use std::sync::Mutex;
 use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
-use typr_lib::audio;
-use typr_lib::downloader;
-use typr_lib::recorder::{Recorder, RecordingState};
-use typr_lib::settings::Settings;
-use typr_lib::transcribe_local;
+use whisprfree_lib::audio;
+use whisprfree_lib::downloader;
+use whisprfree_lib::recorder::{Recorder, RecordingState};
+use whisprfree_lib::settings::Settings;
+use whisprfree_lib::transcribe_local;
 
 struct AppState {
     recorder: Recorder,
@@ -20,7 +20,7 @@ struct AppState {
 fn get_app_dir() -> PathBuf {
     dirs::config_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("com.typr.app")
+        .join("com.whisprfree.app")
 }
 
 #[tauri::command]
@@ -126,9 +126,11 @@ fn main() {
                 let size = m.size();
                 let scale = m.scale_factor();
                 let logical_w = size.width as f64 / scale;
-                ((logical_w - 60.0) as i32, 10_i32)
+                // Position 20px from the right edge, 20px from the top
+                ((logical_w - 70.0) as i32, 20_i32)
             } else {
-                (1380, 10)
+                // Fallback for 1920x1080
+                (1830, 20)
             };
 
             let overlay = WebviewWindowBuilder::new(
@@ -146,41 +148,65 @@ fn main() {
             .skip_taskbar(true)
             .focused(false)
             .shadow(false)
+            .visible(false)
             .build();
 
+            // Set main window icon explicitly if needed, though tauri.conf.json usually handles this.
+            if let Some(main_window) = app.get_webview_window("main") {
+                let _ = main_window.set_icon(app.default_window_icon().cloned().unwrap());
+            }
+
             match overlay {
-                Ok(_) => println!("[Typr] Overlay window created"),
-                Err(e) => eprintln!("[Typr] Failed to create overlay: {}", e),
+                Ok(win) => {
+                    println!("[WhisprFree] Overlay window created");
+                    let _ = win.set_ignore_cursor_events(true);
+                }
+                Err(e) => eprintln!("[WhisprFree] Failed to create overlay: {}", e),
             }
 
             let handle = app.handle().clone();
 
-            println!("[Typr] Registering global shortcut: {}", initial_hotkey);
+            println!("[WhisprFree] Registering global shortcut: {}", initial_hotkey);
 
             match app.global_shortcut().on_shortcut(
                 initial_hotkey.as_str(),
-                move |_app, shortcut, event| {
-                    println!("[Typr] Hotkey event: {:?} state={:?}", shortcut, event.state);
+                move |_app, _shortcut, event| {
+                    println!("[WhisprFree] Hotkey event: state={:?}", event.state);
                     let handle = handle.clone();
-                    let state = handle.state::<AppState>();
-                    let mode = state.settings.lock().unwrap().recording_mode.clone();
-                    println!("[Typr] Recording mode: {}", mode);
-
+                    let mode = handle.state::<AppState>().settings.lock().unwrap().recording_mode.clone();
+                    
                     match event.state {
                         ShortcutState::Pressed => {
+                            // Move overlay to cursor position
+                            #[cfg(any(target_os = "windows", target_os = "macos"))]
+                            {
+                                use enigo::{Enigo, Mouse, Settings};
+                                if let Ok(enigo) = Enigo::new(&Settings::default()) {
+                                    if let Ok((x, y)) = enigo.location() {
+                                        if let Some(overlay) = handle.get_webview_window("overlay") {
+                                            let _ = overlay.set_position(tauri::Position::Physical(tauri::PhysicalPosition {
+                                                x: (x as f64).round() as i32 - 25,
+                                                y: (y as f64).round() as i32 - 25,
+                                            }));
+                                        }
+                                    }
+                                }
+                            }
+
+                            let h = handle.clone();
                             tauri::async_runtime::spawn(async move {
-                                let state = handle.state::<AppState>();
+                                let state = h.state::<AppState>();
                                 match mode.as_str() {
                                     "toggle" => {
-                                        println!("[Typr] Toggle mode: calling do_toggle_recording");
-                                        match do_toggle_recording(&handle, state.inner()).await {
-                                            Ok(result) => println!("[Typr] Toggle result: {}", result),
-                                            Err(e) => eprintln!("[Typr] Toggle error: {}", e),
+                                        println!("[WhisprFree] Toggle mode: calling do_toggle_recording");
+                                        match do_toggle_recording(&h, &state).await {
+                                            Ok(result) => println!("[WhisprFree] Toggle result: {}", result),
+                                            Err(e) => eprintln!("[WhisprFree] Toggle error: {}", e),
                                         }
                                     }
                                     "push-to-talk" => {
                                         let current = state.recorder.get_state();
-                                        println!("[Typr] PTT mode, current state: {:?}", current);
+                                        println!("[WhisprFree] PTT mode, current state: {:?}", current);
                                         if current == RecordingState::Ready {
                                             let mic = state
                                                 .settings
@@ -188,9 +214,9 @@ fn main() {
                                                 .unwrap()
                                                 .microphone
                                                 .clone();
-                                            match state.recorder.start_recording(&handle, &mic) {
-                                                Ok(_) => println!("[Typr] Recording started"),
-                                                Err(e) => eprintln!("[Typr] Start recording error: {}", e),
+                                            match state.recorder.start_recording(&h, &mic) {
+                                                Ok(_) => println!("[WhisprFree] Recording started"),
+                                                Err(e) => eprintln!("[WhisprFree] Start recording error: {}", e),
                                             }
                                         }
                                     }
@@ -200,19 +226,20 @@ fn main() {
                         }
                         ShortcutState::Released => {
                             if mode == "push-to-talk" {
+                                let h = handle.clone();
                                 tauri::async_runtime::spawn(async move {
-                                    let state = handle.state::<AppState>();
+                                    let state = h.state::<AppState>();
                                     let current = state.recorder.get_state();
                                     if current == RecordingState::Recording {
                                         let settings =
                                             state.settings.lock().unwrap().clone();
                                         match state.recorder.stop_and_transcribe(
-                                            &handle,
+                                            &h,
                                             &settings,
                                             &state.app_dir,
                                         ).await {
-                                            Ok(result) => println!("[Typr] Transcription: {}", result),
-                                            Err(e) => eprintln!("[Typr] Transcription error: {}", e),
+                                            Ok(result) => println!("[WhisprFree] Transcription: {}", result),
+                                            Err(e) => eprintln!("[WhisprFree] Transcription error: {}", e),
                                         }
                                     }
                                 });
@@ -221,8 +248,8 @@ fn main() {
                     }
                 },
             ) {
-                Ok(_) => println!("[Typr] Global shortcut registered successfully"),
-                Err(e) => eprintln!("[Typr] ERROR: Failed to register global shortcut: {}", e),
+                Ok(_) => println!("[WhisprFree] Global shortcut registered successfully"),
+                Err(e) => eprintln!("[WhisprFree] ERROR: Failed to register global shortcut: {}", e),
             }
 
             Ok(())

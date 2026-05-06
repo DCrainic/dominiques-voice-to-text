@@ -23,7 +23,7 @@ impl Default for Settings {
             whisper_model: "small".to_string(),
             groq_api_key: String::new(),
             recording_mode: "toggle".to_string(),
-            hotkey: "CmdOrCtrl+Shift+Space".to_string(),
+            hotkey: "Super+Shift+F".to_string(),
         }
     }
 }
@@ -35,10 +35,18 @@ impl Settings {
 
     pub fn load(app_dir: &PathBuf) -> Self {
         let path = Self::config_path(app_dir);
-        match fs::read_to_string(&path) {
+        let mut settings = match fs::read_to_string(&path) {
             Ok(contents) => serde_json::from_str(&contents).unwrap_or_default(),
             Err(_) => Self::default(),
+        };
+
+        let desired_hotkey = Self::default().hotkey.clone();
+        if settings.hotkey != desired_hotkey {
+            settings.hotkey = desired_hotkey;
+            let _ = settings.save(app_dir);
         }
+
+        settings
     }
 
     pub fn save(&self, app_dir: &PathBuf) -> Result<(), String> {
@@ -62,12 +70,12 @@ mod tests {
         assert_eq!(settings.whisper_model, "small");
         assert_eq!(settings.groq_api_key, "");
         assert_eq!(settings.recording_mode, "toggle");
-        assert_eq!(settings.hotkey, "CmdOrCtrl+Shift+Space");
+        assert_eq!(settings.hotkey, "Super+Shift+F");
     }
 
     #[test]
     fn test_save_and_load() {
-        let dir = temp_dir().join("typr_test_settings");
+        let dir = temp_dir().join("whisprfree_test_settings");
         let _ = fs::remove_dir_all(&dir);
 
         let mut settings = Settings::default();
@@ -84,8 +92,27 @@ mod tests {
     }
 
     #[test]
+    fn test_load_old_hotkey_migrates() {
+        let dir = temp_dir().join("whisprfree_test_settings_migrate");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+
+        let mut settings = Settings::default();
+        settings.hotkey = "CmdOrCtrl+Shift+Space".to_string();
+        settings.save(&dir).unwrap();
+
+        let loaded = Settings::load(&dir);
+        assert_eq!(loaded.hotkey, Settings::default().hotkey);
+
+        let reloaded = Settings::load(&dir);
+        assert_eq!(reloaded.hotkey, Settings::default().hotkey);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn test_load_missing_file_returns_default() {
-        let dir = temp_dir().join("typr_test_missing");
+        let dir = temp_dir().join("whisprfree_test_missing");
         let _ = fs::remove_dir_all(&dir);
         let settings = Settings::load(&dir);
         assert_eq!(settings, Settings::default());
@@ -93,7 +120,7 @@ mod tests {
 
     #[test]
     fn test_load_corrupt_json_returns_default() {
-        let dir = temp_dir().join("typr_test_corrupt");
+        let dir = temp_dir().join("whisprfree_test_corrupt");
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("config.json"), "not json").unwrap();
