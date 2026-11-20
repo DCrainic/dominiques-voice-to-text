@@ -30,7 +30,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["msi"],
     "externalBin": ["binaries/whisper-cpp"],
     "icon": [
       "icons/32x32.png",

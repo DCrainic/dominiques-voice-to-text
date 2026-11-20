@@ -1,5 +1,10 @@
 use reqwest::multipart;
 use std::path::PathBuf;
+use std::time::Duration;
+
+// Groq rejects audio uploads larger than 25 MB. Catch it locally with a clear
+// message instead of a long upload that ends in an opaque server error.
+const GROQ_MAX_BYTES: usize = 25 * 1024 * 1024;
 
 pub async fn transcribe_groq(api_key: &str, audio_path: &PathBuf) -> Result<String, String> {
     if api_key.is_empty() {
@@ -9,18 +14,30 @@ pub async fn transcribe_groq(api_key: &str, audio_path: &PathBuf) -> Result<Stri
     let audio_bytes = std::fs::read(audio_path)
         .map_err(|e| format!("Failed to read audio file: {}", e))?;
 
+    if audio_bytes.len() > GROQ_MAX_BYTES {
+        return Err(format!(
+            "Recording is too large for the cloud engine ({:.1} MB, max 25 MB). \
+             Record a shorter clip or switch to the local engine.",
+            audio_bytes.len() as f64 / (1024.0 * 1024.0)
+        ));
+    }
+
     let file_part = multipart::Part::bytes(audio_bytes)
         .file_name("audio.wav")
         .mime_str("audio/wav")
         .map_err(|e| e.to_string())?;
 
+    // No "language" field: let Whisper auto-detect so dictation in any language
+    // (e.g. German) is transcribed correctly rather than forced to English.
     let form = multipart::Form::new()
         .text("model", "whisper-large-v3-turbo")
-        .text("language", "en")
         .text("response_format", "json")
         .part("file", file_part);
 
-    let client = reqwest::Client::new();
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(120))
+        .build()
+        .map_err(|e| format!("Failed to build HTTP client: {}", e))?;
     let response = client
         .post("https://api.groq.com/openai/v1/audio/transcriptions")
         .header("Authorization", format!("Bearer {}", api_key))

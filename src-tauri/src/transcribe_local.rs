@@ -24,7 +24,7 @@ pub async fn transcribe_local(
             audio_path.to_str().unwrap(),
             "--no-timestamps",
             "-l",
-            "en",
+            "auto",
         ])
         .output()
         .await

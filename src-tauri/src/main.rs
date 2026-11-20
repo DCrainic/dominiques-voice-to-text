@@ -103,8 +103,28 @@ fn main() {
     let initial_hotkey = settings.hotkey.clone();
 
     tauri::Builder::default()
+        // Must be the FIRST plugin: ensures only one process ever runs, so the
+        // global hotkey is never lost to a competing zombie instance. A second
+        // launch (e.g. clicking the desktop icon again) just focuses this window.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
+        // Closing the main window quits the whole app (overlay included).
+        // Minimizing does NOT fire CloseRequested, so the app keeps running in
+        // the background and the global hotkey stays active.
+        .on_window_event(|window, event| {
+            if window.label() == "main" {
+                if let tauri::WindowEvent::CloseRequested { .. } = event {
+                    window.app_handle().exit(0);
+                }
+            }
+        })
         .manage(AppState {
             recorder: Recorder::new(),
             settings: Mutex::new(settings),

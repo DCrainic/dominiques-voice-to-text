@@ -23,7 +23,7 @@ impl Default for Settings {
             whisper_model: "small".to_string(),
             groq_api_key: String::new(),
             recording_mode: "toggle".to_string(),
-            hotkey: "Super+Shift+F".to_string(),
+            hotkey: "Alt+Shift+F".to_string(),
         }
     }
 }
@@ -70,7 +70,7 @@ mod tests {
         assert_eq!(settings.whisper_model, "small");
         assert_eq!(settings.groq_api_key, "");
         assert_eq!(settings.recording_mode, "toggle");
-        assert_eq!(settings.hotkey, "Super+Shift+F");
+        assert_eq!(settings.hotkey, "Alt+Shift+F");
     }
 
     #[test]

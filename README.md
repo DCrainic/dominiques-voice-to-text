@@ -36,4 +36,6 @@ Dieses Projekt verwendet:
    ```
 
 
-$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"; npm run tauri dev
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"; 
+
+npm run tauri dev
